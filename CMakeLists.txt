@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(QuantToolkit
     src/main.cpp
     src/CSVReader.cpp
+    src/Returns.cpp
+    src/Statistics.cpp
 )
 
 target_include_directories(QuantToolkit PRIVATE
