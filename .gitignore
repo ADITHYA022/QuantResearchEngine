@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# CMake build files
+out/
+build/
+cmake-build-*/
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.dll
+*.lib
+
+# IDE files
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+
+# Generated data
+data/processed/*
+data/raw/*
