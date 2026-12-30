@@ -1,26 +1,31 @@
 # QuantResearchEngine
 
-A C++ quantitative research and modelling engine for analysing historical financial market data, calculating statistical and technical indicators, performing regression analysis, and simulating possible future market scenarios.
+**A C++ Quantitative Research and Modelling Engine**
 
-The project currently uses historical NIFTY 50 index data to implement and evaluate quantitative models. Its longer-term objective is to develop a modular research framework that can support trading strategy development, historical backtesting, and parameter optimisation.
+QuantResearchEngine is a C++ quantitative research project designed to analyse historical financial market data, implement statistical and mathematical models, evaluate market behaviour, and simulate possible future market scenarios.
 
-> **Project Status:** Core market-data processing, statistical analysis, moving averages, volatility estimation, regression, and Monte Carlo simulation are implemented. Visualisation, result exports, expanded testing, strategy research, backtesting, and optimisation are planned extensions.
+The project currently uses historical NIFTY 50 index data to implement and evaluate quantitative models. Its long-term objective is to develop a modular research framework supporting quantitative strategy development, historical backtesting, and parameter optimisation.
+
+> **Current Status:** Market-data processing, return analysis, statistical models, moving averages, volatility estimation, regression analysis, and Monte Carlo simulation have been implemented. Data exports, visualisation, expanded testing, strategy research, backtesting, and optimisation are planned extensions.
 
 ---
 
 ## 1. Project Overview
 
-QuantResearchEngine is designed to explore how quantitative models can be implemented using C++. It combines financial mathematics, statistical techniques, numerical computation, and software engineering.
+QuantResearchEngine explores how quantitative financial models can be implemented using C++.
 
-The engine processes historical market observations and calculates indicators that help describe:
+It combines financial mathematics, statistical techniques, numerical computation, and software engineering to process historical market observations and extract useful quantitative information.
 
-- Historical market returns and cumulative performance.
-- Risk and volatility characteristics.
-- Moving-average trends.
-- Historical trend relationships using regression.
-- Simulated market scenarios using Monte Carlo methods.
+The current engine focuses on:
 
-The project focuses on understanding the mathematical foundations of each model and implementing the calculations as reusable C++ modules.
+- Historical market-return analysis.
+- Statistical and risk measurements.
+- Moving-average calculations.
+- Volatility estimation.
+- Linear and rolling regression.
+- Monte Carlo scenario simulation.
+
+The emphasis is on understanding the mathematical foundations of each model and implementing the calculations as reusable C++ modules.
 
 ## 2. Technology Stack
 
@@ -30,26 +35,56 @@ The project focuses on understanding the mathematical foundations of each model 
 | CMake | Project configuration and build management |
 | Microsoft Visual C++ (MSVC) | C++ compiler |
 | Python and Matplotlib | Planned data visualisation |
-| CSV | Historical market data and planned model-result exports |
-| Git and GitHub | Version control and project management |
+| CSV | Historical data and planned result exports |
+| Git and GitHub | Version control |
 
 ## 3. Dataset
 
-The current implementation uses historical NIFTY 50 index data obtained from NSE Indices.
+The project uses historical NIFTY 50 index data obtained from NSE Indices.
+
+**Official data source:** [NSE Indices – Historical Data](https://www.niftyindices.com/reports/historical-data)
+
+### Dataset Configuration
 
 | Attribute | Details |
 |---|---|
 | Instrument | NIFTY 50 Index |
-| Data frequency | Daily observations |
+| Data frequency | Daily |
 | Historical period | 27 December 2021 – 24 December 2026 |
 | Total observations | 1,240 |
 | First recorded close | 17,086.2 |
 | Latest recorded close | 25,280.4 |
-| Data fields | Date, Open, High, Low, Close |
+| Data fields | Index Name, Date, Open, High, Low, Close |
+| File format | CSV |
 
-The data is loaded from CSV files, parsed into structured market-data records, sorted chronologically, and checked for duplicate dates and basic OHLC consistency.
+### Downloading the Dataset
 
-**Note:** Index values represent index points, not the direct price of an individual security.
+To obtain the historical data:
+
+1. Visit the [NSE Indices Historical Data page](https://www.niftyindices.com/reports/historical-data).
+2. Navigate to Historical Index Data.
+3. Select the relevant index category and NIFTY 50.
+4. Select the required historical date range.
+5. Submit the request and download the available CSV data.
+6. Place the downloaded files inside the project's `data/raw/` directory.
+
+### Local Dataset Structure
+
+```text
+QuantResearchEngine/
+│
+└── data/
+    └── raw/
+        ├── nifty_50_2021-2022.csv
+        ├── nifty_50_2022-2023.csv
+        ├── nifty_50_2023-2024.csv
+        ├── nifty_50_2024-2025.csv
+        └── nifty_50_2025-2026.csv
+```
+
+The filenames above illustrate the expected organisation; use the actual filenames configured in the program.
+
+**Note:** The historical CSV files are excluded from the Git repository through `.gitignore`. Users must download and configure the data locally. Index values represent index points, not the direct price of an individual security.
 
 ## 4. Implemented Quantitative Models
 
@@ -73,12 +108,6 @@ $$
 R_t = \frac{P_t-P_{t-1}}{P_{t-1}}
 $$
 
-Where:
-
-- $R_t$ = Simple return at time $t$.
-- $P_t$ = Current closing price.
-- $P_{t-1}$ = Previous closing price.
-
 **Logarithmic Returns**
 
 Calculates continuously compounded returns.
@@ -87,17 +116,11 @@ $$
 r_t = \ln\left(\frac{P_t}{P_{t-1}}\right)
 $$
 
-Where:
-
-- $r_t$ = Logarithmic return.
-- $P_t$ = Current closing price.
-- $P_{t-1}$ = Previous closing price.
-
 Both return representations are implemented and used in subsequent statistical calculations.
 
 ### 4.3 Statistical and Risk Analysis
 
-Implemented calculations include:
+Implemented calculations:
 
 - Arithmetic mean.
 - Population variance.
@@ -119,7 +142,7 @@ $$
 Sharpe = \frac{R_p-R_f}{\sigma_p}
 $$
 
-Where the implementation converts the annual risk-free rate into a daily rate before calculating the annualised Sharpe ratio.
+The implementation converts the annual risk-free rate into a daily rate before calculating the annualised Sharpe ratio.
 
 **Maximum Drawdown**
 
@@ -129,13 +152,11 @@ $$
 
 The maximum drawdown is the lowest drawdown observed across the historical period.
 
-Annualisation uses an assumption of 252 trading days per year. The Sharpe ratio currently uses a zero annual risk-free rate unless another rate is supplied.
+Annualisation assumes 252 trading days per year. The current Sharpe ratio uses a zero annual risk-free rate unless another rate is supplied.
 
 ### 4.4 Moving Averages
 
 **Simple Moving Average (SMA)**
-
-Calculates the average closing level over a specified rolling window.
 
 $$
 SMA_t = \frac{1}{n}\sum_{i=0}^{n-1}P_{t-i}
@@ -143,13 +164,11 @@ $$
 
 **Exponential Moving Average (EMA)**
 
-Applies exponentially decreasing weights to older observations.
-
 $$
 EMA_t = \alpha P_t+(1-\alpha)EMA_{t-1}
 $$
 
-The smoothing factor is:
+Where:
 
 $$
 \alpha = \frac{2}{n+1}
@@ -165,17 +184,17 @@ $$
 \sigma_t^2 = \lambda\sigma_{t-1}^2+(1-\lambda)r_t^2
 $$
 
-The daily volatility estimate is:
+Daily volatility is calculated as:
 
 $$
 \sigma_t = \sqrt{\sigma_t^2}
 $$
 
-The default decay factor is $\lambda=0.94$. The model produces a time series of daily volatility estimates.
+The default decay factor is $\lambda=0.94$.
 
 ### 4.6 Linear Regression
 
-Implements ordinary least-squares linear regression using the relationship between trading-day index and the logarithm of the closing index level.
+Implements ordinary least-squares linear regression using trading-day index as the independent variable and the logarithm of the closing index level as the dependent variable.
 
 The regression equation is:
 
@@ -183,24 +202,20 @@ $$
 y = a+bx
 $$
 
-The slope is calculated using:
+Slope:
 
 $$
 b = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
 {\sum_{i=1}^{n}(x_i-\bar{x})^2}
 $$
 
-The intercept is:
+Intercept:
 
 $$
 a = \bar{y}-b\bar{x}
 $$
 
-The implementation calculates:
-
-- Slope.
-- Intercept.
-- Coefficient of determination ($R^2$).
+The implementation calculates slope, intercept, and the coefficient of determination ($R^2$).
 
 ### 4.7 Rolling Linear Regression
 
@@ -228,9 +243,13 @@ Where:
 - $\Delta t$ = Time step.
 - $Z$ = Standard normally distributed random variable.
 
-The implementation uses the C++ random-number library, a Mersenne Twister generator, and normally distributed random shocks.
+The implementation uses:
 
-The current configuration generates 1,000 paths over 252 trading days, using a fixed seed for reproducibility.
+- `std::mt19937` random-number generator.
+- `std::normal_distribution<double>`.
+- A fixed random seed for reproducibility.
+- 252 trading-day simulation horizon.
+- 1,000 simulation paths.
 
 ## 5. Current Model Results
 
@@ -282,7 +301,7 @@ The cumulative return calculated using simple-return compounding and log-return 
 
 ### 5.4 Monte Carlo Simulation Results
 
-**Simulation configuration**
+**Simulation Configuration**
 
 | Parameter | Value |
 |---|---:|
@@ -291,7 +310,7 @@ The cumulative return calculated using simple-return compounding and log-return 
 | Simulation horizon | 252 trading days |
 | Random seed | 42 |
 
-**Simulation outcomes**
+**Simulation Outcomes**
 
 | Metric | Result |
 |---|---:|
@@ -305,7 +324,7 @@ These are simulated outcomes generated under the model's assumptions. They are n
 
 ## 6. Project Architecture
 
-The project uses separate headers and source files to keep the individual components modular.
+The project uses separate header and source files to keep the individual components modular.
 
 ```text
 QuantResearchEngine/
@@ -340,7 +359,7 @@ QuantResearchEngine/
 
 ## 7. Planned Extensions
 
-The following capabilities are not yet part of the completed implementation.
+The following capabilities are planned but are not yet part of the completed implementation.
 
 ### 7.1 Data and Reporting
 
@@ -351,7 +370,7 @@ The following capabilities are not yet part of the completed implementation.
 
 ### 7.2 Quantitative Strategy Research
 
-- Develop rule-based trading strategies using the implemented indicators.
+- Develop rule-based trading strategies using implemented indicators.
 - Combine multiple indicators into strategy signals.
 - Add configurable strategy parameters and risk-management rules.
 
@@ -371,7 +390,7 @@ The following capabilities are not yet part of the completed implementation.
 
 ## 8. Model Assumptions and Limitations
 
-The current models are research and simulation tools. Their results depend on the quality of historical input data and the assumptions used by each algorithm.
+The current models are research and simulation tools. Their results depend on historical input data and the assumptions used by each algorithm.
 
 Important limitations include:
 
@@ -386,7 +405,7 @@ These limitations will be considered as the engine is extended.
 
 ## 9. Building the Project
 
-The project uses CMake and a C++ compiler.
+The project uses CMake and a compatible C++ compiler.
 
 Example configuration and build commands:
 
@@ -397,7 +416,14 @@ cmake --build build
 
 Run the generated executable using the appropriate path for your build configuration.
 
-The historical CSV files should be placed in the expected data directory. The current implementation uses local data paths, so these may need to be adjusted when running the project on another machine.
+Before execution:
+
+1. Download the historical NIFTY 50 CSV files.
+2. Place them in the expected `data/raw/` directory.
+3. Check the input paths configured in the application.
+4. Build and run the project.
+
+The current implementation uses local data paths, so these may need to be adjusted when running the project on another machine.
 
 ## 10. Project Objective
 
@@ -408,3 +434,5 @@ The emphasis is on implementing the underlying mathematics, understanding model 
 ---
 
 **Repository:** https://github.com/ADITHYA022/QuantResearchEngine
+
+**Dataset Source:** https://www.niftyindices.com/reports/historical-data
