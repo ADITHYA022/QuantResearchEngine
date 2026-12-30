@@ -14,7 +14,9 @@ add_executable(QuantToolkit
     src/MovingAverage.cpp
     src/Volatility.cpp
     src/Regression.cpp
-    src/MonteCarlo.cpp)
+    src/MonteCarlo.cpp 
+    src/CSVExporter.cpp
+)
 
 target_include_directories(QuantToolkit PRIVATE
     ${CMAKE_SOURCE_DIR}/include
