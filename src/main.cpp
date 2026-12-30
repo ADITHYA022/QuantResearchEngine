@@ -11,6 +11,7 @@
 #include "MovingAverage.hpp"
 #include "Volatility.hpp"
 #include "Regression.hpp"
+#include "MonteCarlo.hpp"
 
 
 int convertDateToKey(const std::string& date);
@@ -228,6 +229,90 @@ int main()
             << " | R-squared: " << rollingResults[i].rSquared
             << '\n';
     }
+
+
+    // =====================================
+    // MONTE CARLO SIMULATION
+    // =====================================
+
+    std::cout << "\nMonte Carlo Simulation\n";
+
+    double annualLogDrift =
+        calculateMean(dailyLogReturns) * 252.0;
+
+    double annualVol =
+        annualisedVolatility(dailyLogReturns);
+
+    double initialPrice = records.back().close;
+
+    auto paths = simulateMonteCarlo(
+        initialPrice,
+        annualLogDrift,
+        annualVol,
+        252,
+        1000,
+        42
+    );
+
+    std::vector<double> finalPrices;
+
+    for (const auto& path : paths)
+    {
+        finalPrices.push_back(path.back());
+    }
+
+    if (!finalPrices.empty())
+    {
+        std::cout << "Simulation paths: "
+            << paths.size() << '\n';
+
+        std::cout << "Days per path: 252\n";
+
+        std::cout << "Initial index level: "
+            << initialPrice << '\n';
+
+        std::cout << "Mean final level: "
+            << calculateMean(finalPrices) << '\n';
+
+        std::cout << "Minimum final level: "
+            << *std::min_element(
+                finalPrices.begin(),
+                finalPrices.end()
+            ) << '\n';
+
+        std::cout << "Maximum final level: "
+            << *std::max_element(
+                finalPrices.begin(),
+                finalPrices.end()
+            ) << '\n';
+    }
+    else
+    {
+        std::cout << "Monte Carlo simulation failed.\n";
+    }
+
+    std::sort(finalPrices.begin(), finalPrices.end());
+
+    int belowInitial = 0;
+
+    for (double price : finalPrices)
+    {
+        if (price < initialPrice)
+            belowInitial++;
+    }
+
+    double probabilityOfLoss =
+        (static_cast<double>(belowInitial) /
+            finalPrices.size()) * 100.0;
+
+    double medianFinalPrice =
+        (finalPrices[499] + finalPrices[500]) / 2.0;
+
+    std::cout << "Median final level: "
+        << medianFinalPrice << '\n';
+
+    std::cout << "Probability of ending below initial level: "
+        << probabilityOfLoss << "%\n";
 
     return 0;
 }
